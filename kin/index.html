@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kin — A private AI companion</title>
+<meta name="description" content="A local interactive recreation of the Kin design in the supplied recording.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../assets/grid.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../stage.css">
+
+<script defer src="../assets/bust.js"></script>
+<script defer src="../stage.js"></script>
+<script defer src="../cloud.js"></script>
+</head>
+<body class="kin">
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 8 6q1 .7 2 0l8-6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+  <symbol id="done" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 4ZM19 2v6m-3-3h6"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.16.08 1.78 1.19 1.78 1.19 1.04 1.78 2.72 1.27 3.39.97.11-.75.41-1.26.74-1.55-2.58-.3-5.29-1.29-5.29-5.74 0-1.27.46-2.31 1.2-3.12-.12-.29-.52-1.47.12-3.07 0 0 .98-.31 3.19 1.19a11.15 11.15 0 0 1 5.81 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07a4.5 4.5 0 0 1 1.2 3.12c0 4.46-2.72 5.44-5.3 5.73.41.36.78 1.07.78 2.15v3.17c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+  <symbol id="linkedin" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M20.45 1H3.54A2.54 2.54 0 0 0 1 3.54v16.91A2.55 2.55 0 0 0 3.54 23h16.91A2.55 2.55 0 0 0 23 20.45V3.54A2.55 2.55 0 0 0 20.45 1ZM7.69 19.6H4.44V9.1h3.25ZM6.07 7.68a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8ZM19.6 19.6h-3.26v-5.1c0-1.21-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.69v5.19H9.42V9.1h3.13v1.44h.05a3.44 3.44 0 0 1 3.09-1.7c3.3 0 3.91 2.17 3.91 5Z"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path d="M21 11.6a8.9 8.9 0 0 1-9.2 8.9c-1.5 0-2.9-.2-4.2-.8L3 21l1.3-4.6A9 9 0 1 1 21 11.6Z"/><path d="M8 11.8h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.4"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></symbol>
+  
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14m-9-7h18"/></symbol>
+  <symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 22s8-7.7 8-13a8 8 0 0 0-16 0c0 5.3 8 13 8 13Z"/><circle cx="12" cy="9" r="2.7"/></symbol>
+  <symbol id="briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5q0-2 2-2h4q2 0 2 2v2M2 12q10 3 20 0m-10 1v2"/></symbol>
+  <symbol id="school" viewBox="0 0 24 24"><path d="m1.5 9 10.5-5 10.5 5L12 14ZM5 11v5q7 6 14 0v-5m3-2v7"/></symbol>
+  <symbol id="badge" viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="m9 9 2 2 4-4M8 15 7 22l5-3 5 3-1-7"/></symbol>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="send" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M6 11v1a6 6 0 0 0 12 0v-1M12 18v3M9 21h6"/></symbol>
+</svg>
+<header class="dock">
+<button id="open-menu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><img src="../assets/grid.svg" alt=""></button>
+<time id="clock"></time>
+<span class="live">Kin is listening</span>
+<nav><button data-dialog="status">Status</button><a href="#agents">Agents</a><a href="#memory">Memory</a></nav><div class="nav-ctas"><button data-dialog="signin">Sign in</button><button data-dialog="waitlist">Join the waitlist</button></div>
+<div id="menu" hidden><a href="#home">Home</a><a href="#workspace">Workspace</a><button data-dialog="status">Status</button><a href="#agents">Agents</a><a href="#memory">Memory</a><button data-dialog="signin">Sign in</button><button data-dialog="waitlist">Join the waitlist</button><a href="../index.html">Navaneeth’s portfolio</a><button data-dialog="privacy">About this replica</button><button id="pause">Pause animation</button></div>
+</header>
+<main id="home">
+<div class="stage">
+<div id="back"></div>
+<div id="frame">
+<h1 aria-label="HELLO I'M KIN"></h1>
+<div class="frame-title"><span class="badge">Kin OS</span><h2>Everything around you,<br><span>in one quiet place.</span></h2></div>
+<div class="halo"></div><canvas id="cloud" tabindex="0" role="img" aria-label="Interactive particle figure. Move your pointer or drag to shape the particles."></canvas>
+<div id="intro"><div class="meta"><span class="badge">Private beta</span>Kin OS 0.9 · on-device memory</div><p>Kin is the operating system<br>that sees you.<br><span>It asks before it acts.</span></p></div>
+</div>
+<section class="workspace" aria-label="Workspace" inert>
+<button class="float tile item0 glass" data-dialog="people"><img src="../assets/people.png" alt=""><span>People<small>4</small></span></button><button class="float tile item1 glass" data-dialog="places"><img src="../assets/places.png" alt=""><span>Places<small>9</small></span></button>
+<button class="float adder glass" data-action="upload">Add image <svg aria-hidden="true"><use href="#plus"/></svg></button>
+<div class="float ribbon glass"><button data-dialog="summary">Summarize <kbd>⌘S</kbd></button><button data-dialog="rewrite">Rewrite <kbd>⌘R</kbd></button><button data-dialog="later">Later <kbd>L</kbd></button></div>
+<button class="float miniChart glass" data-dialog="summary"><span>Focus this week<b>+12%</b></span><div class="bars3 " aria-hidden="true"><i style="--v:51%;--n:0" title="51"></i><i style="--v:72%;--n:1" title="72"></i><i style="--v:38%;--n:2" title="38"></i><i style="--v:31%;--n:3" title="31"></i><i style="--v:84%;--n:4" title="84"></i><i style="--v:65%;--n:5" title="65"></i><i style="--v:76%;--n:6" title="76"></i></div><div class="ticks3"><span>Thu</span><span>NOW</span></div></button>
+<button class="float notice glass" data-dialog="later"><i>✓</i>Done. Ana has the new time.</button>
+<form class="float composer glass" id="ask">
+<input id="query" maxlength="220" autocomplete="off" placeholder="Ask Kin anything…" aria-label="Ask Kin">
+<div class="composeTools"><button data-action="upload">+</button><button data-action="upload">Image</button><button data-action="upload">Doc</button><span></span><button data-dialog="status" aria-label="Microphone status"><svg aria-hidden="true"><use href="#mic"/></svg></button><button type="submit" aria-label="Submit"><svg aria-hidden="true"><use href="#send"/></svg></button></div>
+</form>
+</section>
+<section class="story memory" inert aria-label="Memory">
+<div class="meta"><span class="badge">On-device</span>Memory</div>
+<h2>Kin remembers, so you don’t have to.<br><span>Everything it keeps stays on your device.</span></h2><p>The people, places and promises you’d want a friend to remember, held where only you can reach them.</p>
+<div class="pills"><button data-dialog="people">People</button><button data-dialog="places">Places</button><button data-dialog="promises">Promises</button><button data-dialog="preferences">Preferences</button></div>
+<article class="stat"><div class="panel-title">Remembered<div class="seg"><button>Day</button><button aria-pressed="true">Week</button><button>Month</button></div></div><div class="bars3 " aria-hidden="true"><i style="--v:48%;--n:0" title="48"></i><i style="--v:63%;--n:1" title="63"></i><i style="--v:33%;--n:2" title="33"></i><i style="--v:25%;--n:3" title="25"></i><i style="--v:70%;--n:4" title="70"></i><i style="--v:56%;--n:5" title="56"></i><i style="--v:64%;--n:6" title="64"></i></div><div class="ticks3"><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span><span>Mon</span><span>Tue</span><span>NOW</span></div><small id="metric">1,204 moments kept · 312 forgotten on request</small></article>
+<article class="stat"><div class="panel-title">Where it lives<span class="chip">Encrypted</span></div><div class="storage"></div><small>● &nbsp; On this device · 100%　 ○ &nbsp; Cloud · 0%</small><div class="pills"><button data-dialog="forget">Forget anytime <kbd>⌘⌫</kbd></button><button data-action="export">Export <kbd>⌘E</kbd></button></div></article>
+</section>
+<section class="story agents" inert aria-label="Agents">
+<div class="meta"><span class="badge">Live</span>Agents</div>
+<h2>It acts for you.<br><span>And it asks before it does.</span></h2><p>Agents take the busywork, from the inbox to the calendar to errands, and stop at anything that’s yours to decide.</p>
+<div class="pills"><a href="#workspace">Ask Kin <kbd>⌘K</kbd></a><button data-dialog="summary">Summarize <kbd>⌘S</kbd></button><button data-dialog="later">Later <kbd>L</kbd></button></div>
+<article class="stat"><div class="panel-title">Time saved today<span class="chip">2 h 14 m</span></div><div class="bars3 thin" aria-hidden="true"><i style="--v:5%;--n:0" title="5"></i><i style="--v:5%;--n:1" title="5"></i><i style="--v:5%;--n:2" title="5"></i><i style="--v:5%;--n:3" title="5"></i><i style="--v:5%;--n:4" title="5"></i><i style="--v:5%;--n:5" title="5"></i><i style="--v:5%;--n:6" title="5"></i><i style="--v:5%;--n:7" title="5"></i><i style="--v:5%;--n:8" title="5"></i><i style="--v:5%;--n:9" title="5"></i><i style="--v:88%;--n:10" title="88"></i><i style="--v:5%;--n:11" title="5"></i><i style="--v:5%;--n:12" title="5"></i><i style="--v:5%;--n:13" title="5"></i><i style="--v:5%;--n:14" title="5"></i><i style="--v:24%;--n:15" title="24"></i><i style="--v:26%;--n:16" title="26"></i><i style="--v:25%;--n:17" title="25"></i><i style="--v:61%;--n:18" title="61"></i><i style="--v:37%;--n:19" title="37"></i><i style="--v:5%;--n:20" title="5"></i><i style="--v:5%;--n:21" title="5"></i><i style="--v:5%;--n:22" title="5"></i><i style="--v:38%;--n:23" title="38"></i><i style="--v:4%;--n:24" title="4"></i><i style="--v:74%;--n:25" title="74"></i><i style="--v:34%;--n:26" title="34"></i><i style="--v:6%;--n:27" title="6"></i><i style="--v:6%;--n:28" title="6"></i><i style="--v:31%;--n:29" title="31"></i><i style="--v:5%;--n:30" title="5"></i><i style="--v:64%;--n:31" title="64"></i></div><div class="ticks3"><span>5 AM</span><span>8 AM</span><span>10 AM</span><span>12 PM</span><span>2 PM</span><span>4 PM</span><span>NOW</span></div><small>3,234 handled this week · 3 waiting for you</small></article>
+<article class="stat"><div class="panel-title">Golden time<button class="chip" data-dialog="later">Needs you · 3</button></div><div class="gold">78<small>%</small></div><small>handled while you focused</small><div class="stripes"></div><small>22% needed you · they wait for you at 8:30</small></article>
+</section>
+</div>
+</main>
+<input id="file" type="file" accept="image/*,.txt,.pdf" hidden>
+<dialog class="popup" id="reply" aria-labelledby="title-reply"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-reply">Kin</h2><p id="answer"></p><div class="pills" id="answers"></div></dialog>
+<dialog class="popup" id="status" aria-labelledby="title-status"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-status">Kin is listening</h2><p>This is a visual demo. No microphone, connected accounts, or background services are active.</p><a class="cta" href="#workspace">Explore workspace</a></dialog><dialog class="popup" id="privacy" aria-labelledby="title-privacy"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-privacy">About this replica</h2><p>This is an independent interactive recreation of Kin from a screen recording. Example data and actions run only in this tab. No real accounts are created and nothing is sent.</p></dialog><dialog class="popup" id="signin" aria-labelledby="title-signin"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-signin">Sign in</h2><p>Preview the workspace with sample data. This local demo uses no account or credentials.</p><a class="cta" href="#workspace">Continue as guest</a></dialog><dialog class="popup" id="waitlist" aria-labelledby="title-waitlist"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-waitlist">Join the waitlist</h2><p>This is a local preview of the sign-up flow. No email is sent or added to a mailing list.</p><button class="cta" data-action="demo">Preview confirmation</button></dialog><dialog class="popup" id="people" aria-labelledby="title-people"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-people">People</h2><img class="preview" src="../assets/people.png" alt="People collection"><p>Ana · Creative collaborator</p></dialog><dialog class="popup" id="places" aria-labelledby="title-places"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-places">Places</h2><img class="preview" src="../assets/places.png" alt="Places collection"><p>Highlands · Saved landscape</p></dialog><dialog class="popup" id="promises" aria-labelledby="title-promises"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-promises">Promises</h2><p>Send Ana the brief after the meeting. Confirm the new time before changing the calendar.</p></dialog><dialog class="popup" id="preferences" aria-labelledby="title-preferences"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-preferences">Preferences</h2><p>Keep mornings free for focused work. Ask before rescheduling a meeting or sending a message.</p></dialog><dialog class="popup" id="summary" aria-labelledby="title-summary"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-summary">Summarize</h2><p>Ana’s meeting is scheduled for Friday. Three tasks are waiting for review, including a draft and two changes to your calendar.</p></dialog><dialog class="popup" id="rewrite" aria-labelledby="title-rewrite"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-rewrite">Rewrite</h2><p>Suggested message</p><p>Hi Ana, would Friday at 2 pm work for you? I’ll send the updated brief before we meet.</p></dialog><dialog class="popup" id="later" aria-labelledby="title-later"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-later">Later</h2><p>Pending in this sample workspace</p><ul><li>Review Ana’s draft</li><li>Confirm Friday’s meeting</li><li>Check Monday’s focus block</li></ul></dialog><dialog class="popup" id="forget" aria-labelledby="title-forget"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-forget">Forget anytime</h2><p>Clear the local draft and any files selected in this preview?</p><button class="cta" data-action="clear">Clear draft</button></dialog>
+</body></html>
