@@ -9,11 +9,11 @@
 <link rel="icon" href="./assets/grid.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./stage.css">
 <link rel="stylesheet" href="./interactive.css"><script src="./interactive.js" defer></script>
-<link rel="stylesheet" href="./watch.css">
+<link rel="stylesheet" href="./watch.css?v=2">
 <script>if(location.hash==='#play-motion')location.replace('./particles.html#play-motion')</script>
 <script defer src="./assets/three.min.js"></script>
-<script defer src="./watch-model.js"></script>
-<script defer src="./watch.js"></script>
+<script defer src="./watch-model.js?v=2"></script>
+<script defer src="./watch.js?v=2"></script>
 </head><body class="field">
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
   <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 8 6q1 .7 2 0l8-6"/></symbol>
@@ -26,9 +26,9 @@
   <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/></symbol>
   <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-  
+
   <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></symbol>
-  
+
   <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14m-9-7h18"/></symbol>
   <symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
   <symbol id="pin" viewBox="0 0 24 24"><path d="M12 22s8-7.7 8-13a8 8 0 0 0-16 0c0 5.3 8 13 8 13Z"/><circle cx="12" cy="9" r="2.7"/></symbol>
@@ -50,6 +50,7 @@
 </header>
 <main>
 <section id="home" aria-label="Introduction">
+  <div class="guides" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="role">CYBER<br>SECURITY<br>ANALYST</div>
   <h1 aria-label="Navaneeth K."><svg viewBox="0 0 952 83" aria-hidden="true">
     <path d="M3 79V4L90 79V4 M107 79L155 4L203 79 M124 55H186 M207 4L253 79L299 4 M303 79L350 4L397 79 M319 55H381 M416 79V4L502 79V4 M606 4H529V79H606 M529 40H595 M708 4H632V79H708 M632 40H699 M725 4H824 M774 4V79 M847 4V79M847 41H946M946 4V79"/>
@@ -84,13 +85,24 @@
 </main>
 <div class="hud">
   <a class="frost resume" href="./Navaneeth-K-Resume.pdf" download>Résumé <svg><use href="#download"/></svg></a>
-  <div class="frost instruments" role="group" aria-label="Scene controls">
+  <button class="frost weather" id="weather" title="Weather, lighting, scan and motion controls" aria-expanded="false" aria-controls="options"><svg viewBox="0 0 24 24"><path d="M6 15a4.5 4.5 0 0 1 0-9 6 6 0 0 1 11 1 4 4 0 0 1 1 8M9 13l-2 5m6-5-3 8m7-8-2 5"/></svg><span>Afternoon · Rain</span><b aria-hidden="true">⌃</b></button>
+  <div id="options" hidden class="frost instruments" role="group" aria-label="Scene controls">
     <button id="day" aria-label="Night lighting" aria-pressed="false" title="Night lighting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
     <button id="rain" aria-label="Rain" title="Rain" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M6 15a4.5 4.5 0 0 1 0-9 6 6 0 0 1 11 1 4 4 0 0 1 1 8M9 13l-2 5m6-5-3 8m7-8-2 5"/></svg></button>
     <button id="optic" aria-label="Optical scan" title="Optical scan" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M2 12h20"/></svg></button>
     <button id="motion" aria-label="Pause motion" title="Pause motion" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></svg></button>
   </div>
 </div>
+<aside id="scanner" hidden aria-label="Optical scan">
+  <div class="scan-pane">
+   <div class="scan-info">
+    <div class="scan-label"><i></i> Optical scan</div>
+    <strong>SENTRY</strong><span>Drag to rotate</span>
+    <div class="angle">Azimuth<br><output id="degrees">−50°</output><i></i></div>
+   </div>
+   <div class="lens"><canvas id="mini" role="slider" tabindex="0" aria-label="Rotate optical scan" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="-50"></canvas></div>
+  </div>
+ </aside>
 <a class="toTop" href="#home" aria-label="Back to top">↑</a>
 <dialog class="popup" id="contact" aria-labelledby="title-contact"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-contact">Get in touch</h2><p>Hiring for a security team or curious about one of my labs? Send me an email.</p><div class="email-line"><a id="email" href="mailto:contact.navaneeth00@gmail.com">contact.navaneeth00@gmail.com</a><button class="round" id="copy-email" aria-label="Copy email address"><svg aria-hidden="true"><use href="#copy"/></svg></button><span role="status" id="copy-status"></span></div><div class="pills"><a href="https://www.linkedin.com/in/navaneeth693/">LinkedIn</a><a href="https://github.com/atreus693">GitHub</a><a href="./Navaneeth-K-Resume.pdf" download>Résumé</a></div></dialog><dialog class="popup" id="education" aria-labelledby="title-education"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-education">Education</h2><p>B.Tech in Computer Science with a focus on artificial intelligence and machine learning.</p><p>G. Pulla Reddy Engineering College · 2022 – 2026</p></dialog><dialog class="popup" id="credentials" aria-labelledby="title-credentials"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-credentials">Credentials</h2><ul class="certs">
         <li><svg><use href="#badge"/></svg><div>Pre Security Certificate<small>TryHackMe</small></div><time datetime="2026-01">Jan 2026</time></li>

@@ -4,9 +4,9 @@ Clone this repository and open `index.html` in a browser. The website works loca
 
 ## Three-dimensional portfolio
 
-The home page features an original rain-soaked sentry inspired by [ThreeUI’s Exuvia](https://threeui.com/exuvia). Move your pointer or drag horizontally over the model. Use the controls at the bottom right for night lighting, rain, optical scanning and pause. With scanning on, move the pointer to aim the beam. Scroll or use the navigation to see projects, experience and contact information. Each security lab uses simulated data.
+The home page features an original rain-soaked sentry inspired by [ThreeUI’s Exuvia](https://threeui.com/exuvia). Move your pointer to guide the helmet or drag the figure to turn it. After about four seconds on the cover, two beams reveal a second helmet. Drag the scan panel to rotate it, or focus the helmet and use the arrow keys. Home resets the viewing angle. Open the weather menu at the bottom left to switch lighting, toggle rain, replay the optical scan or pause motion. Scroll or use the navigation to see projects, experience and contact information. Each security lab uses simulated data.
 
-The geometry and materials are in `watch-model.js`. The controls, rain and scroll animation are in `watch.js`, with styling in `watch.css`. Three.js is included locally under its MIT license in `assets/Three-LICENSE.txt`. The WebGL fallback is a render of the same model. Devices with reduced motion start paused.
+The geometry and materials are in `watch-model.js`. The controls, rain and scroll animation are in `watch.js`, with styling in `watch.css`. Three.js is included locally under its MIT license in `assets/Three-LICENSE.txt`. Without WebGL, the cover uses a still render of the model and the scan rotates through 36 pre-rendered views. Devices with reduced motion start paused.
 
 ## Particle portfolio and Kin replica
 

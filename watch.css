@@ -106,7 +106,80 @@ html{scroll-behavior:smooth;scroll-snap-type:y proximity}
 .field.still #home{cursor:auto}
 .still.night #render{filter:brightness(.71) saturate(1.23)}
 @media(max-width:720px),(max-aspect-ratio:4/5){
- .field.away .toTop{display:none}
- .field.still #render{background-size:auto min(100svh,188vw)!important}
+
+ .field.still #render{background-size:auto 100svh!important}
  .field .topline nav a{padding-inline:1.03em}
+}
+
+/* Filmed cover framing and scan instrument */
+.field .world{background:radial-gradient(ellipse 83% 61% at 43% 45%,#e6eaf0,#d4dbe2 59%,#aeb8c4 89%,#909daa 115%)}
+.field.night .world{background:linear-gradient(#0b1322,#374451 53%,#101820)}
+.field .world:before{opacity:.28}
+.field .topline{top:4.55svh}
+.topline .sig{display:none}
+.topline nav{position:relative;transform:none;left:0}
+.topline .frost{font-size:clamp(14px,1.21vw,23px);padding:.21em}
+.topline .touch{padding:.69em 1.18em}
+.topline .frost a{padding:.54em 1.04em}
+.field h1{width:min(44vw,90svh);top:50%;filter:none}
+.field h1 svg{transform:scaleY(1.55);stroke-width:5.35}
+.field .role{top:55%;font-size:min(3.2vw,6.5svh);letter-spacing:-.045em;line-height:1.05;transform:translateY(-50%) scaleX(1.25)}
+.guides{position:absolute;inset:0 3.4vw;display:flex;justify-content:space-between;pointer-events:none}
+.guides i{height:100%;width:1px;border-right:1px dotted #202c3826}
+.guides i:nth-child(2){margin-right:9%}.guides i:nth-child(3){margin-left:9%}
+.intro-note{display:none}
+.hud .resume{order:2;min-width:11.4em;justify-content:space-between;font-size:1.12em;padding:.48em .62em .48em 1.27em}
+.hud .resume svg{background:#f4f9fe;color:#13222b;border-radius:50%;padding:.53em;height:2.1em;width:2.1em}
+.hud .weather{padding:.67em .98em;gap:.58em}
+.hud .weather b{position:relative;top:.15em;font-weight:450}
+.hud .instruments{position:absolute;left:0;bottom:calc(100% + .65em)}
+.hud .instruments button{pointer-events:auto}
+#scanner{position:fixed;right:var(--pad);bottom:calc(4.4svh + 5.1em);z-index:5;width:clamp(307px,28.4vw,572px);aspect-ratio:2/1;color:#f5fafc;cursor:grab;touch-action:none;user-select:none;font-size:clamp(12px,.93vw,20px);--progress:1}
+#scanner:active{cursor:grabbing}
+.scan-pane{border-radius:1.4em;position:absolute;inset:0;padding:5.7%;background:linear-gradient(112deg,#1c273299,#29343db5);border:1px solid #e5f3ffb3;box-shadow:inset 0 1px 3px #fff6,0 8px 24px #08151d17;backdrop-filter:blur(13px);display:flex;justify-content:space-between;clip-path:inset(0 0 calc((1 - var(--progress))*100%) 0 round 1.4em)}
+.scan-info{width:46%;display:flex;flex-direction:column;justify-content:space-between}
+.scan-label{text-transform:uppercase;letter-spacing:.025em;font-size:.88em;border-bottom:1px solid #fff4;padding-bottom:.55em}
+.scan-label i{display:inline-block;width:.57em;height:.57em;border-radius:50%;background:#ff5c64;margin-right:.42em}
+.scan-info strong{font-weight:290;font-size:2em;line-height:1;transform-origin:left;transform:scaleX(1.31);letter-spacing:-.04em}
+.scan-info span,.angle{opacity:.9;font-size:.92em}
+.angle{margin-top:.5em}.angle output{font-size:1.72em}
+.angle i{display:inline-block;width:59%;margin-left:6%;height:.75em;position:relative;background:repeating-linear-gradient(90deg,#fff5 0 1px,transparent 1px 4px)}
+.angle i:after{content:'';position:absolute;bottom:0;left:var(--tick,36%);width:2px;height:1.5em;background:#ff454c}
+.lens{width:45%;position:relative;aspect-ratio:1;display:grid;place-items:center;align-self:center;background:radial-gradient(circle,#a3dff354,transparent 68%)}
+.lens:before,.lens:after{content:'';position:absolute;inset:0;pointer-events:none}
+.lens:before{border:1px solid #fff9;mask:linear-gradient(90deg,#000 8%,transparent 8% 92%,#000 92%),linear-gradient(#000 8%,transparent 8% 92%,#000 92%);mask-composite:intersect}
+.lens:after{border:1px dashed #d6f9ff70;border-radius:50%;inset:2%}
+#mini{display:block;width:100%;aspect-ratio:1;height:auto;touch-action:none}
+.water{z-index:7}
+@media(max-width:980px){
+ .field .role{font-size:2.8vw}.topline .touch{font-size:13px}
+}
+@media(max-width:720px),(max-aspect-ratio:4/5){
+ .field h1{width:92%;top:48%}
+ .field .role{font-size:5vw;top:auto;bottom:21svh;transform:none}
+ .topline nav{top:0}.topline .frost{font-size:clamp(10px,2.85vw,15px)}
+ .topline .frost a{padding:.65em .7em}.topline .touch{gap:.25em;padding:.81em .7em}
+ .field .topline{top:2.7svh}
+ .hud .weather,.hud .resume{font-size:clamp(11px,3.14vw,16px);min-width:0}
+ #scanner{bottom:17svh;width:min(90vw,325px);font-size:clamp(10px,3vw,13px);right:5vw}
+ .scanning .role{visibility:hidden}
+ .field .guides{opacity:.35}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #scanner{width:260px;font-size:10px;bottom:6em}
+ .field .topline{top:12px}
+}
+
+.field.away .toTop{display:grid}
+.field .weather{font-size:clamp(13px,1.14vw,20px)}
+.field .weather b{font-size:.84em}
+.field .hud .resume{min-width:12.1em}
+.scan-info{pointer-events:none}
+@media(max-width:720px),(max-aspect-ratio:4/5){
+ .field .hud .resume{min-width:0}
+ .field .weather{font-size:clamp(11px,3.14vw,16px)}
+ .field.away .toTop{bottom:3svh;left:55%;z-index:4}
+ .field:has(#options:not([hidden])) .explore{visibility:hidden}
+ .field h1{filter:drop-shadow(0 1px 3px #18202880)}
+
 }

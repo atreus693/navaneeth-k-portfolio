@@ -9,7 +9,7 @@ function buildSentry(canvas){
  camera.position.z=12;
  function group(parent){const g=new T.Group();parent.add(g);return g}
  const body=group(world),head=group(body),hat=group(head);
- const night={value:0},beam={value:-4};
+ const night={value:0},wet={value:1};
  let seed=63;
  function rand(){seed=seed*16807%2147483647;return seed/2147483647}
  const pixels=new Uint8Array(256*256*4);
@@ -17,7 +17,7 @@ function buildSentry(canvas){
  const noise=new T.DataTexture(pixels,256,256);noise.wrapS=noise.wrapT=T.RepeatWrapping;
  noise.magFilter=T.LinearFilter;noise.minFilter=T.LinearMipmapLinearFilter;noise.generateMipmaps=true;noise.needsUpdate=true;
  function metal(tone,polish,fabric=0){
-   return new T.ShaderMaterial({side:T.DoubleSide,uniforms:{night,beam,noise:{value:noise},tone:{value:tone},polish:{value:polish},fabric:{value:fabric}},
+   return new T.ShaderMaterial({side:T.DoubleSide,uniforms:{night,wet,noise:{value:noise},tone:{value:tone},polish:{value:polish},fabric:{value:fabric}},
     vertexShader:`
       varying vec3 normalV,pos,local;
       void main(){
@@ -30,7 +30,7 @@ function buildSentry(canvas){
         gl_Position=projectionMatrix*vec4(pos,1.);
       }`,
     fragmentShader:`
-      uniform float night,beam,tone,polish,fabric;
+      uniform float night,wet,tone,polish,fabric;
       uniform sampler2D noise;
       varying vec3 normalV,pos,local;
       void main(){
@@ -48,25 +48,37 @@ function buildSentry(canvas){
         float strip=exp(-pow(abs(r.x+.74)*8.,2.))*.48+exp(-pow(abs(r.x-.91)*14.,2.))*.62;
         strip*=smoothstep(-.58,.03,r.y);
         float band=exp(-abs(r.y-.18)*15.)*(.3+.6*abs(r.x));
-        float shine=(strip+sky*.42+band*.25+rim*.61)*polish;
-        float shadow=mix(.51,1.,smoothstep(.25,1.17,pos.y));
-        if(pos.y<1.07)shadow=1.-.61*smoothstep(.45,1.07,pos.y);
-        float grainLight=.86+.21*patina+.34*grain.x+.115*line;
-        float base=tone*(.48+.71*key+.60*edge+.24*n.y);
+        float shine=(strip*.84+sky*.45+band*.52+rim*.65)*polish;
+        float shadow=1.;
+        if(fabric<.5)shadow=1.-.51*smoothstep(.61,1.24,pos.y);
+        float grainLight=.96+.06*patina+.14*grain.x+.063*line;
+        float base=tone*(.58+.78*key+.67*edge+.24*n.y);
         vec3 color=vec3(.85,.955,1.)*(base+shine)*grainLight*shadow;
         color+=vec3(.043,.065,.078)*edge;
         color+=vec3(.09,.026,.03)*smoothstep(.6,1.,-r.x)*polish;
-        if(fabric>.5)color*=.91+.23*grain.y;
+        if(fabric>.5 && fabric<1.5){
+          float thread=abs(sin(atan(local.x,(local.z+.44)/.76)*39.));
+          color=vec3(.112,.124,.138)*(.47+max(0.,n.y)*.54+abs(n.x)*.41+pow(thread,9.)*1.17)
+               *(.86+grain.x*.48+patina*.10);
+          color+=vec3(.12,.15,.17)*pow(1.-abs(n.z),3.)*thread;
+        }
+        if(fabric>1.5){
+          float flute=.5+.5*cos(atan(local.x,local.z)*191.);
+          float glint=pow(max(0.,dot(n,normalize(vec3(.21,.94,.22)))),18.);
+          color=vec3(.39,.445,.527)*(.49+flute*.27+glint*.54+grain.y*.21+patina*.19);
+          color*=.66+.34*smoothstep(0.,.12,flute);
+          color+=vec3(.37,.39,.42)*pow(max(0.,grain.x*2.),10.)*wet;
+        }
         color*=mix(vec3(1.),vec3(.49,.68,.85),night);
         color+=night*vec3(.48,.069,.059)*max(0.,-n.x)*(.22+rim);
-        color+=vec3(.65,.026,.007)*exp(-abs(pos.y-beam)*32.);
+
         gl_FragColor=vec4(color,1.);
       }`});
  }
  const lacquer=metal(.105,.76),carbon=metal(.079,.35),edge=metal(.29,.82),gun=metal(.18,.6),
- black=metal(.035,.06),cloth=metal(.088,.095,1),rubber=metal(.063,.18),stitch=metal(.19,.22,1);
+ black=metal(.035,.06),slate=metal(.21,.55,2),cloth=metal(.088,.095,1),rubber=metal(.063,.18),stitch=metal(.19,.22,1);
  function solid(col){return new T.MeshBasicMaterial({color:col,side:T.DoubleSide})}
- const red=solid(0xff1f27),ruby=solid(0x740910),white=solid(0xffc4a9),ink=solid(0x090c0e);
+ const red=solid(0xe11821),ruby=solid(0x3a1117),white=solid(0xffc4a9),ink=solid(0x090c0e);
  function mesh(parent,geo,mat,x=0,y=0,z=0){
   const obj=new T.Mesh(geo,mat);obj.position.set(x,y,z);parent.add(obj);return obj
  }
@@ -104,37 +116,37 @@ function buildSentry(canvas){
    geo.computeVertexNormals();return mesh(parent,geo,mat,0,0,z)
  }
  // Broad sloping shell with a rolled lip and concentric lacquer seams.
- const peak=r=>1.024+1.002*(1-Math.pow(r/4.14,.77));
- const cap=Array.from({length:54},(_,i)=>{let r=.015+4.125*i/53;return [peak(r),r]});
- lathe(hat,[...cap,[1.013,4.16],[.99,4.16],[.971,4.13],[.965,4.08],[1.38,.05]],carbon,196);
- for(const r of [.25,.31,.44,1.02,2.43,3.73,3.98,4.11,4.145]){
-   lathe(hat,[[peak(r)+.009,r-.013],[peak(r)+.018,r],[peak(r)-.008,r+.008]],r>4?gun:rubber,180)
- }
- lathe(hat,[[1.06,4.027],[1.035,4.14],[1.022,4.16],[1,4.16]],lacquer,196);
- // Radial flutes catch strips of sky along the brim.
- grid(hat,1152,14,(u,v)=>{
-   const r=.28+v*3.82,a=2*PI*u;
-   const h=peak(r)+.003+.008*Math.pow(.5+.5*cos(144*a),3);
-   return [r*sin(a),h,r*cos(a)]
- },carbon);
- hat.rotation.x=-.017;hat.rotation.z=.024;
+ const peak=r=>.692+.259*(3.56-r)+.014*(3.56-r)**2;
+ // High frequency grooves fan out across the crown. The underside and rolled
+ // lip share the same radius so tilting the helmet exposes the dark inner shell.
+ grid(hat,1528,9,(u,v)=>{
+   const a=u*PI*2,r=.03+v*3.53;
+   return [r*sin(a),peak(r)+.010*cos(191*a),r*cos(a)]
+ },slate);
+ lathe(hat,[[.695,3.55],[.68,3.567],[.651,3.57],[.622,3.55],[.622,3.52],[1.17,.57]],carbon,224);
+ lathe(hat,[[.64,3.565],[.633,3.57],[.624,3.558]],gun,224);
+ hat.rotation.z=.047;
  // Inner shell, gasket, neck and fluted collar.
  lathe(head,[[-1.12,.24,.41,.23],[-.95,.53,.60,.11],[-.57,.76,.76,.03],[-.1,.92,.85],[.55,1,.91],[1.09,.969,.9],[1.36,.72]],black);
- lathe(body,[[-2.6,.72],[-.7,.51]],gun);
- for(let i=0;i<12;i++)lathe(body,[[-1.99+i*.094,.60],[-1.95+i*.094,.64],[-1.92+i*.094,.59]],carbon,56);
- function collar(a,v){
-   const front=Math.max(0,cos(a)),notch=Math.pow(front,6);
-   const r=1.32+.37*(1-v)**5+2.95*v**4+.032*cos(a*98);
-   const y=-.29-2.78*v+.242*sin(a+.19)*(1-v)-1.15*notch*(1-v)**1.5;
-   return [r*sin(a),y,r*.69*cos(a)-.27]
+ lathe(body,[[-2.6,.49,.49,-.32],[-.7,.42,.42,-.1]],black);
+ for(let i=0;i<16;i++){
+   const a=i*PI/8;
+   tube(body,[[.46*sin(a),-.84,.46*cos(a)-.1],[.53*sin(a),-1.46,.53*cos(a)-.22],[.57*sin(a),-2.46,.57*cos(a)-.32]],.037,i%3?black:carbon,8)
  }
- grid(body,784,44,(u,v)=>collar(u*PI*2,v),cloth);
+ function smooth(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+ function collar(a,v){
+   const front=Math.max(0,cos(a)),notch=Math.pow(Math.max(0,1-Math.abs(sin(a+.11))*1.27),1.72)*front;
+   const r=1.225+.33*(1-v)**3+2.24*smooth((v-.39)/.57)+.021*cos(a*78);
+   const y=-.46-2.32*v-3.0*smooth((v-.8)/.2)+.121*sin(a+.19)*(1-v)-1.26*notch*(1-v)**1.46+.14*front*(1-notch)*(1-v);
+   return [r*sin(a),y,r*.76*cos(a)-.44]
+ }
+ grid(body,624,50,(u,v)=>collar(u*PI*2,v),cloth);
  for(let i=0;i<3;i++){
   const path=Array.from({length:145},(_,k)=>collar(2*PI*k/144,.003+i*.014));
   tube(body,path,i?.007:.019,i?rubber:stitch,288)
  }
  // Chin shell with a folded centre and a bevel around its lower edge.
- const jaw=[[-1.13,.176,.818],[-1.08,.258,.899],[-.99,.358,.966],[-.83,.472,1.018],[-.54,.654,1.048],[-.29,.766,1.035],[.01,.875,.99],[.08,.894,.985]];
+ const jaw=[[-1.15,.176,.818],[-1.08,.258,.899],[-.99,.358,.966],[-.83,.472,1.018],[-.54,.654,1.048],[-.29,.766,1.035],[.01,.875,.99],[.08,.894,.985]];
  grid(head,80,jaw.length-1,(u,v)=>{
    const [y,w,d]=jaw[Math.round(v*(jaw.length-1))],k=u*2-1;
    return [k*w,y+.09*k*k,d-.46*Math.abs(k)**1.61-.025*Math.abs(k)]
@@ -143,6 +155,9 @@ function buildSentry(canvas){
  panel([[-.68,.63],[-.55,.368],[0,.326],[.55,.368],[.68,.63],[.59,1.07],[-.59,1.07]],1.004,lacquer,.39);
  for(const s of [-1,1]){
    const mirrored=(pts,z,mat,c=.48,b=.011)=>panel(pts.map(([x,y])=>[x*s,y]),z,mat,c,b);
+   disk(head,s*.365,.49,1.056,.048,.020,carbon);
+   ring(head,s*.365,.49,1.069,.036,.006,gun);
+   disk(head,s*.365,.49,1.076,.022,.008,black);
    // Layered temple housings, rotary couplers and fasteners.
    for(const [x,r,depth,mat] of [[.93,.385,.32,rubber],[1.066,.35,.1,gun],[1.115,.317,.08,black],[1.159,.242,.04,lacquer],[1.183,.147,.034,gun],[1.204,.085,.016,black]]){
      disk(head,s*x,.277,.012,r,depth,mat,true)
@@ -150,20 +165,22 @@ function buildSentry(canvas){
    ring(head,s*1.158,.277,.012,.288,.017,edge,true);
    ring(head,s*1.208,.277,.012,.071,.012,gun,true);
    for(let k=0;k<10;k++)disk(head,s*1.162,.277+.27*cos(k*.628),.012+.27*sin(k*.628),.014,.017,black,true);
-   mirrored([[.47,.268],[.672,.34],[.876,.658],[.963,.53],[.915,.31],[.69,.119],[.516,.154]],1.026,gun);
-   mirrored([[.135,.517],[.567,.697],[.467,.481],[.179,.409]],1.048,black);
-   mirrored([[.22,.522],[.505,.628],[.437,.543],[.234,.474]],1.086,rubber);
+   mirrored([[.49,.303],[.665,.38],[.865,.559],[.918,.531],[.894,.397],[.718,.266],[.566,.239]],1.043,edge);
+   mirrored([[.184,.492],[.553,.598],[.516,.493],[.234,.394]],1.048,black);
+   mirrored([[.216,.473],[.49,.561],[.454,.495],[.245,.43]],1.086,rubber);
    mirrored([[.874,.249],[.656,.034],[.38,-.048],[.259,-.225],[.163,-.779],[.355,-.932],[.718,-.549],[.86,-.213]],.99,carbon,.50);
    mirrored([[.829,.138],[.692,-.026],[.507,-.098],[.346,-.442],[.263,-.742],[.52,-.565],[.742,-.29]],1.018,black,.51);
    mirrored([[.778,.048],[.642,-.108],[.498,-.219],[.333,-.677],[.571,-.454],[.704,-.238]],1.046,gun,.51);
    mirrored([[.913,.197],[.868,-.225],[.671,-.617],[.323,-1.015],[.175,-1.098],[.263,-.857],[.543,-.625],[.784,-.213]],1.019,gun,.55);
    mirrored([[.165,-.82],[.207,-.559],[.305,-.183],[.421,-.091],[.314,-.295],[.237,-.754]],1.066,rubber,.5);
    mirrored([[.292,-.843],[.435,-.714],[.68,-.473],[.51,-.718],[.314,-.928]],1.036,black,.45);
-   for(let k=0;k<6;k++){
-     const x=.449+k*.045,y=-.46+.062*k;
-     mirrored([[x,y],[x+.034,y+.106],[x+.043,y+.095],[x+.012,y-.008]],1.101,black,.54,.002)
+   mirrored([[.326,-.632],[.461,-.24],[.574,-.18],[.411,-.612]],1.07,black,.54,.004);
+   tube(head,[[s*.391,-.575,1.01],[s*.475,-.36,.976],[s*.531,-.226,.945]],.023,rubber,8);
+   for(let k=0;k<3;k++){
+     const x=.41+k*.044,y=-.523+.115*k;
+     mirrored([[x-.016,y+.018],[x+.038,y+.001],[x+.033,y-.01],[x-.02,y+.006]],1.116,carbon,.54,.003)
    }
-   for(const [x,y,z] of [[.823,.317,.757],[.728,-.114,.797],[.602,-.55,.898],[.308,-.911,1.01],[.458,.788,.96],[.148,-.827,1.044]]){
+   for(const [x,y,z] of [[.823,.317,.757],[.814,.107,.71],[.728,-.114,.797],[.602,-.55,.898],[.308,-.911,1.01],[.458,.788,.96],[.116,-.735,1.052]]){
      disk(head,s*x,y,z,.026,.015,black);ring(head,s*x,y,z+.012,.017,.004,edge);disk(head,s*x,y,z+.014,.01,.009,gun);
    }
    tube(head,[[s*.86,.75,.45],[s*1.008,.578,.34],[s*1.011,.045,.39],[s*.784,-.412,.584]],.026,carbon)
@@ -172,13 +189,13 @@ function buildSentry(canvas){
  function slot(w,y,h,z,m,bevel=.009){
     return panel([[-w,y+h],[w,y+h],[w*.84,y-h],[-w*.84,y-h]],z,m,.08,bevel)
  }
- slot(.51,.192,.12,1.042,gun);slot(.481,.192,.096,1.089,black);slot(.425,.192,.071,1.135,ruby,.005);
- slot(.402,.191,.063,1.151,ink,.003);
- box(head,0,.198,1.19,.693,.021,.013,red);box(head,0,.199,1.2,.537,.005,.012,white);
- for(let i=-10;i<=10;i++)box(head,i*.034,.195,1.202,.002,.029,.003,ruby);
- panel([[-.176,-.927],[.176,-.927],[.118,-1.155],[-.118,-1.155]],.967,black,.4);
- box(head,0,-.919,1.018,.257,.043,.05,gun);
- for(let i=-3;i<4;i++)box(head,i*.029,-.919,1.049,.01,.017,.012,black);
+ slot(.41,.192,.107,1.042,gun);slot(.389,.192,.092,1.089,black);slot(.345,.192,.069,1.135,ruby,.005);
+ slot(.339,.191,.056,1.151,ink,.003);
+ box(head,0,.198,1.19,.541,.012,.013,red);box(head,.077,.199,1.2,.223,.004,.012,white);
+
+ panel([[-.114,-.927],[.114,-.927],[.169,-1.155],[-.169,-1.155]],.967,black,.4);
+ box(head,0,-.87,1.018,.264,.065,.05,gun);
+ for(let i=-3;i<4;i++)box(head,i*.029,-.87,1.049,.01,.017,.012,black);
  // Draw like materials together, retaining separate head and brim pivots.
  for(const parent of [body,head,hat]){
    const batches=new Map();
@@ -207,41 +224,108 @@ function buildSentry(canvas){
  gradient.addColorStop(0,'#ff4033');gradient.addColorStop(.28,'#ed10108a');gradient.addColorStop(1,'#ff000000');
  ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);
  const glow=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(source),blending:T.AdditiveBlending,depthWrite:false}));
- head.add(glow);glow.position.set(0,.195,1.25);glow.scale.set(1.12,.20,1);
+ head.add(glow);glow.position.set(0,.195,1.25);glow.scale.set(.83,.123,1);
  const dot=disk(head,0,.2,1.224,.013,.007,white);
- // Suspended water beads on the rim, with smaller drops on the cheek guards.
- const drops=new T.InstancedMesh(new T.SphereGeometry(1,8,6),metal(.16,1.25),390);
+ // Convex rain beads with an inverted horizon, a bright caustic and sky reflections.
+ const water=new T.ShaderMaterial({uniforms:{night},vertexShader:`
+   varying vec3 n;
+   void main(){n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}
+ `,fragmentShader:`
+   uniform float night;
+   varying vec3 n;
+   void main(){
+     vec3 v=normalize(n);
+     float rim=pow(1.-abs(v.z),2.);
+     float shine=pow(max(0.,dot(v,normalize(vec3(-.52,.63,.7)))),16.);
+     float caustic=smoothstep(.29,.78,-v.y)*.86;
+     float horizon=.47*(1.-smoothstep(-.30,.14,v.y));
+     vec3 light=vec3(.06,.09,.12)+(1.-night*.65)*vec3(.94,.98,1.)*(shine+caustic+horizon*.54+rim*.78);
+     gl_FragColor=vec4(light,clamp(.39+shine*.83+rim+caustic,.25,.99));
+   }`,transparent:true,depthWrite:false});
+ const droplets=(parent,n)=>{
+   const set=new T.InstancedMesh(new T.SphereGeometry(1,7,5),water,n);
+   set.frustumCulled=false;parent.add(set);return set
+ };
+ const crown=droplets(hat,3400),rim=droplets(hat,207),face=droplets(head,486),streams=droplets(hat,207);
  const marker=new T.Object3D();
- for(let i=0;i<390;i++){
-   const r=.006+rand()**3*(i<215?.033:.014);
-   if(i<215){
-     const a=rand()*PI-PI/2;
-     marker.position.set(4.136*sin(a),.966-r*.88+.099*sin(a)+.07*cos(a),4.136*cos(a));
-   }else{
-     const x=(rand()-.5)*1.47;
-     marker.position.set(x,rand()*.63+.353,1.046-.37*x*x);
-   }
-   marker.scale.set(r,r*(1+rand()*.79),r);marker.updateMatrix();drops.setMatrixAt(i,marker.matrix)
+ function drop(set,i,x,y,z,r,h){
+   marker.position.set(x,y,z);marker.scale.set(r,h,r);marker.updateMatrix();set.setMatrixAt(i,marker.matrix)
  }
- head.add(drops);
- const lens=new T.Vector3();
+ for(let i=0;i<crown.count;i++){
+   const a=(rand()-.5)*PI,r=1.1+2.46*Math.sqrt(rand()),d=.002+rand()**3*.011;
+   drop(crown,i,r*sin(a),peak(r)+.010+.010*cos(191*a),r*cos(a),d,d*.86)
+ }
+ for(let i=0;i<face.count;i++){
+   const x=(rand()-.5)*1.61,y=.69-rand()*.72,d=.0018+rand()**5*.007;
+   drop(face,i,x,y,1.039-.365*x*x,d,d*(1+rand()))
+ }
+ const run=Array.from({length:rim.count},()=>({a:(rand()-.5)*PI,phase:rand(),speed:.18+rand()*.43,r:.006+rand()**1.8*.022}));
+ function rain(t){
+   for(const [i,o] of run.entries()){
+     const f=(o.phase+t*o.speed)%1,r=o.r*(.41+.59*Math.min(1,f*1.27));
+     // Keep falling drops alive until they clear the hero, even at the
+     // fastest release interval.
+     const dt=Math.max(0,f-.82)/(.18*1.6);
+     const x=3.544*sin(o.a),z=3.544*cos(o.a);
+     const tail=Math.min(.25,dt*dt*6.3)*Math.max(0,1-dt*5);
+     drop(streams,i,x,.624-tail*.5,z,r*.23,tail*.54);
+     drop(rim,i,x,.624-r*.66-14*dt*dt,z,r,r*(1+.18*f+Math.min(.41,dt*4)))
+   }
+   rim.instanceMatrix.needsUpdate=streams.instanceMatrix.needsUpdate=true;
+ }
+ const left=new T.Vector3(),right=new T.Vector3();
  function resize(w,h){
    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65,2240/w));
    renderer.setSize(w,h,false);
-   const half=w/h<.8?Math.max(2.59,1.40*h/w):2.63;
+   const half=w/h<.8?Math.max(2.02,1.39*h/w):Math.max(1.77,2.48*h/w);
    camera.top=half;camera.bottom=-half;camera.right=half*w/h;camera.left=-camera.right;camera.updateProjectionMatrix()
  }
  function draw(v){
-  night.value=v.dark;beam.value=v.scan?2.35-((v.t*.38)%1)*4.7:-5;
-  drops.visible=!!v.rain;
-  body.position.x=v.offset*camera.right;body.position.y=v.base;
+  night.value=v.dark;wet.value=v.rain;
+  crown.visible=rim.visible=face.visible=streams.visible=!!v.rain;
+  if(v.rain)rain(v.t);
+  body.position.x=v.offset*camera.right;body.position.y=v.base*camera.top;
   body.scale.setScalar(v.size);
   head.rotation.order='YXZ';
-  head.rotation.y=v.turn;head.rotation.x=v.pitch;head.rotation.z=.026*sin(v.t*.68);
-  dot.position.x=sin(v.t*2.4)*.234;
-  glow.position.x=dot.position.x*.46;glow.material.opacity=.66+.12*sin(v.t*4.5);
-  renderer.render(world,camera);dot.getWorldPosition(lens).project(camera);
-  return [(lens.x+1)*.5,(1-lens.y)*.5]
+  head.rotation.y=v.turn;head.rotation.x=v.pitch;head.rotation.z=.009*sin(v.t*.68);
+  hat.rotation.x=v.pitch*.64-.036;
+  hat.rotation.z=.053+v.turn*.047;
+  hat.scale.x=.977;hat.scale.z=.977;
+  dot.position.x=.083+.025*sin(v.t*1.9)+v.turn*.14;
+  glow.position.x=dot.position.x;glow.material.opacity=.71+.065*sin(v.t*4.5);
+  renderer.render(world,camera);
+  const project=(point,x)=>{
+   point.set(x,.49,1.09).applyMatrix4(head.matrixWorld).project(camera);
+   return [(point.x+1)*.5,(1-point.y)*.5]
+  };
+  return [project(left,-.365),project(right,.365)]
  }
- return {resize,draw,stats:renderer.info.render}
+ // Draw the same helmet without its brim into the scan instrument.
+ function instrument(target){
+   const scanScene=new T.Scene(),mini=new T.Group();scanScene.add(mini);
+   const cam=new T.OrthographicCamera(-1.65,1.65,1.66,-1.64,.1,16);cam.position.z=6;
+   const material=new T.ShaderMaterial({side:T.DoubleSide,
+    vertexShader:`
+      varying vec3 n,p;
+      void main(){
+       n=normalMatrix*normal;p=position;
+       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec3 n,p;
+      void main(){
+       vec3 N=normalize(n);
+       float rim=pow(1.-abs(N.z),1.8);
+       float bands=pow(.5+.5*cos((p.y+.06*p.z)*93.),6.);
+       float light=.56+.29*max(N.y,0.)+.38*bands+.58*rim;
+       gl_FragColor=vec4(vec3(.72,.94,1.)*light+.18*bands,1.);
+      }`});
+   for(const m of head.children)if(m.isMesh&&!m.isInstancedMesh){
+     const copy=m.clone();copy.material=material;mini.add(copy)
+   }
+   const out=new T.WebGLRenderer({canvas:target,alpha:true,antialias:true});
+   out.setSize(336,336,false);
+   return angle=>{mini.rotation.y=angle*PI/180;mini.rotation.x=.13;out.render(scanScene,cam)}
+ }
+ return {resize,draw,instrument,stats:renderer.info.render}
 }
