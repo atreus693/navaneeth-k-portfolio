@@ -15,7 +15,11 @@ function createPortrait(canvas) {
   const particles=new Float32Array(count*12);
   const vertices=new Float32Array(count*3*9);
   const velocity=new Float32Array(rows*50);
-  let contact=0,hovering=false;
+  // Store offsets separately from the moving surface. Hit testing samples
+  // the undisturbed face even when the brush has cleared the middle of it.
+  const homes=new Float32Array(count*2);
+  const speedXY=new Float32Array(count*2);
+  let ready=false,engaged=false,ambient=1;
   let seed=98;
   function random(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
   for(let i=0;i<count;i++){
@@ -122,28 +126,59 @@ function createPortrait(canvas) {
     const s=size*scale;
     const glint=paused?0:1;
     const phase=mix(time%3.56,2.35,view.settle);
-    const live=pointer&&!paused&&motion>.01;
-    contact=paused?0:mix(contact,live&&hovering?1:0,1-exp(-dt*(live&&hovering?7.8:3.8)));
-    hovering=false;
-    const auto=motion*glint*(1-smooth((phase-2.4)/.68))*smooth(phase/.19)*(1-contact*.9);
+    if(view.reset||paused){
+      speedXY.fill(0);
+      for(let i=9;i<particles.length;i+=12)particles[i]=particles[i+1]=particles[i+2]=0;
+      engaged=false;ambient=1;
+    }
+    const mx=pointer?(pointer.x-cx)/size:0,my=pointer?(pointer.y-cy)/size:0;
+    const sx=pointer?(pointer.fromX-pointer.x)/size:0,sy=pointer?(pointer.fromY-pointer.y)/size:0;
+    const segment=sx*sx+sy*sy;
+    const inv=segment>.001?1/segment:0;
+    const radiusXY=mix(211,137,zoom);
+    const hit=16+min(20,Math.sqrt(segment)*.12);
+    let live=false;
+    if(pointer&&pointer.idle<.76&&!paused&&ready&&dust<.96){
+      for(let i=0;i<homes.length;i+=2){
+        const x=homes[i]-mx,y=homes[i+1]-my;
+        const u=clamp((x*sx+y*sy)*inv);
+        if((x-u*sx)**2+(y-u*sy)**2<hit*hit){live=true;break}
+      }
+    }
+    if(live&&!view.replaying)engaged=true;
+    ambient=mix(ambient,engaged?0:1,1-exp(-dt*7));
+    if(ambient<.001)ambient=0;
+    const auto=ambient*motion*glint*(1-smooth((phase-2.4)/.68))*smooth(phase/.19);
     if(auto>0)resolvePose(phase);
     const detail=smooth(zoom);
     const orbit=1-2*view.pan;
     const keyX=.58*orbit;
     const clock=paused?0:time;
     const breath=clock*.86+travel*1.4;
-    const mx=pointer?(pointer.x-cx)/size:0,my=pointer?(pointer.y-cy)/size:0;
-    const vx=pointer?.vx||0,vy=pointer?.vy||0;
+    const vScale=-1/Math.max(1/120,dt);
+    const drift=1/Math.sqrt(1+segment*vScale*vScale/1550000);
+    const vx=sx*vScale*drift,vy=sy*vScale*drift;
+    const pressure=live?(1-dust)*(1-smooth((pointer.idle-.31)/.45)):0;
+    const speedFactor=1-drift;
     const spin=yaw+auto*.14*sin(phase*2.14)+detail*(orbit*(.28+.105*travel)+.025*sin(breath));
     const nod=pitch+detail*(-.046+.018*cos(breath));
     const ca=cos(spin),sa=sin(spin),ct=cos(nod),st=sin(nod);
-    const join=1-exp(-dt*9),relax=1-exp(-dt*3.85);
-    const flow=motion*glint;
+    // Exact damped spring step. A fast response at the leading edge and a
+    // slower, critically damped return keep the wake fluid at variable FPS.
+    const attack=1-exp(-dt*16),release=1-exp(-dt*4.9);
+    const push=exp(-dt*30),settle=exp(-dt*9.6);
+    const flow=motion*glint*(.44+.56*ambient);
+    ready=true;
     const mist=flow*(1-detail);
     for(let i=0;i<count;i++){
       const j=i*12,k=i*7;
       const x=particles[j],y=particles[j+1],z=particles[j+2];
-      if(detail===1&&y>342)continue;
+      const h=2*i;
+      if(detail===1&&y>342){
+        homes[h]=homes[h+1]=1e5;
+        particles[j+9]=particles[j+10]=particles[j+11]=speedXY[h]=speedXY[h+1]=0;
+        continue;
+      }
       const f=particles[j+6],g=particles[j+7],r=particles[j+8];
       const bend=1-smooth((y-177)/168);
       const rz=z*ca-x*sa;
@@ -190,19 +225,51 @@ function createPortrait(canvas) {
       const ripple=sin(clock*4.5+z*.039-x*.012);
       X+=flow*(3.2*pulse+2*ripple+2.9*f)+hot*3*f+flowX*f*.25;
       Y+=flow*(2.4*ripple+2.9*g)+hot*4*g+flowY*f*.25;
-      // Advect nearby points with the brush. Per-particle inertia keeps a moving
-      // crest behind the cursor, then returns each sample to its own surface.
-      const rx=mx-X,ry=my-Y,dist=rx*rx+ry*ry;
-      if(live&&dist<121)hovering=true;
-      const reach=live&&contact>.001&&dist<110000?exp(-dist/20900)*contact*motion:0;
-      const spread=r<4.084?.22:r<5.715?.65:1.28;
-      const dx=reach*(rx*.24+ry*.21+f*69*spread+vx*.099+19*pulse);
-      const dy=reach*(ry*.27-rx*.21+g*73*spread+vy*.099+16*ripple);
-      const rate=reach>.025?join:relax;
-      particles[j+9]=paused?0:mix(particles[j+9],dx,rate);
-      particles[j+10]=paused?0:mix(particles[j+10],dy,rate);
-      particles[j+11]=paused?0:mix(particles[j+11],reach,rate);
-      const heat=particles[j+11];
+      homes[h]=X;homes[h+1]=Y;
+      let heat=particles[j+11];
+      if(live||heat>0){
+        // Sweep the whole pointer path so even a fast flick leaves a continuous wake.
+        let rx=X-mx,ry=Y-my;
+        const u=clamp((rx*sx+ry*sy)*inv);
+        rx-=sx*u;ry-=sy*u;
+        const rr=rx*rx+ry*ry;
+        let dx=0,dy=0,reach=0;
+        if(live&&rr<radiusXY*radiusXY){
+          const distance=Math.sqrt(rr+.04);
+          const q=distance/radiusXY;
+          reach=(1-smooth(q))*pressure*(1-.26*u);
+          // Push out from the tip, curl along the tangent and carry grains
+          // with the moving brush. A small seeded variation softens the rim.
+          const wave=sin(q*5.8-clock*4.6+z*.016);
+          // Rotate the outward displacement with distance. The rotation
+          // decays before the edge so the wave rejoins the untouched surface.
+          const lift=.78+.44*f+.13*wave;
+          const radial=radiusXY*(.135+.155*speedFactor+.12*q)*lift;
+          const turn=reach*(.82+.33*wave+.27*g+speedFactor*.36);
+          const c=cos(turn),t=sin(turn);
+          const stretch=1+reach*radial/(distance+1.1);
+          const slip=(.064+.018*g)*(1-.32*q);
+          const scatter=radiusXY*(.063+.18*smooth((r-3.5)/2.6));
+          dx=((rx*c-ry*t)*stretch-rx)+reach*(vx*slip+f*scatter+10*pulse);
+          dy=((ry*c+rx*t)*stretch-ry)+reach*(vy*slip+g*scatter+9*ripple);
+        }
+        const pressing=reach>.04&&reach>=heat*.6;
+        const omega=pressing?30:9.6;
+        const decay=pressing?push:settle;
+        const ex=particles[j+9]-dx,ey=particles[j+10]-dy;
+        const tx=(speedXY[h]+omega*ex)*dt,ty=(speedXY[h+1]+omega*ey)*dt;
+        speedXY[h]=(speedXY[h]-omega*tx)*decay;
+        speedXY[h+1]=(speedXY[h+1]-omega*ty)*decay;
+        particles[j+9]=dx+(ex+tx)*decay;
+        particles[j+10]=dy+(ey+ty)*decay;
+        heat=mix(heat,reach,reach>heat?attack:release);
+        if(!reach&&heat<.005){
+          heat=particles[j+9]=particles[j+10]=speedXY[h]=speedXY[h+1]=0;
+        }
+        particles[j+11]=heat;
+        const light=(1-(1-heat)**3)*(.81+.19*speedFactor);
+        R=mix(R,249,light);G=mix(G,227,light);B=mix(B,255,light);
+      }
       X+=particles[j+9]+burst*155*f;
       Y+=particles[j+10]+burst*155*g;
       if(dust>0){
@@ -218,7 +285,8 @@ function createPortrait(canvas) {
       const scattered=(hot+heat)*.64+flow*.24;
       const tilt=.28*sin(.008*x+.006*y)+r*scattered;
       const luma=1+.062*glint*sin(clock*1.75+r)+hot*.085+heat*.14;
-      const speed=auto?min(1,Math.hypot(flowX,flowY)/16):0;
+      if(heat>0){flowX+=speedXY[h]*.021;flowY+=speedXY[h+1]*.021}
+      const speed=auto||heat?min(1,Math.hypot(flowX,flowY)/16):0;
       const radius=max(1.05,s*(2.12+.87*shine+.42*f+mist*.22+scattered*.35)*density);
       const px=(cx+X*size)*scale,py=(cy+Y*size)*scale;
       const rotation=speed?mix(tilt,Math.atan2(flowY,flowX),speed):tilt;
@@ -229,12 +297,13 @@ function createPortrait(canvas) {
         *(1-detail*smooth((y-230)/112))*(1-.11*g);
       point(px,py,diam,mix(rotation,-.28+pulse*.32,dust),R*luma,G*luma,B*luma,
         min(1,opacity),1+dust*(.4+1.9*smooth(r/5))+speed*1.05);
-      if(gl&&mist>.003){
+      const wisp=r<2.12?mist:mist*ambient;
+      if(gl&&(heat>.003||wisp>.003)){
         // Smaller wisps follow the parent sample at different rates.
         const spread=s*(3.8+hot*5+heat*16);
         const ax=sin(r+time*2.2),ay=cos(r-time*2.05);
         const speed=1+hot*.46;
-        const glow=mist*(1-base*.96)*(.29+hot*.12+heat*.19);
+        const glow=(1-base*.96)*(wisp*(.29+hot*.12)+heat*.55);
         point(px+spread*(ax+g),py+spread*(ay-f),radius*.92*speed,r,R,G,B,glow,1.15);
         point(px-spread*(ay+f),py-spread*(ax+g),radius*.86*speed,r,R,G,B,glow,1.13);
       }

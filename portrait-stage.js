@@ -48,6 +48,20 @@
   const enterAt=[6.57,6.63,6.68,6.565,6.63,6.96,6.78];
   const exitAt=[7.91,7.81,7.73,7.96,7.82,7.59,7.6];
   const vx=[-.39,-.36,-.27,.28,.36,.31,0],vy=[-.17,.01,.06,-.1,-.085,.14,.38];
+  // Cursor tip samples in the recording's 30 Hz, face-local coordinate system.
+  // The blurred part of the fast arc is interpolated between visible samples.
+  const stroke=[[116,-80,380],[118,-160,409],[120,-206,417],[124,-288,422],
+    [128,-251,407],[133,-228,413],[135,-120,422],[137,26,395],[138,292,261],
+    [141,342,-24],[146,166,-218],[150,-84,-239],[154,-216,-114],[156,-175,-44],
+    [157,-139,-25],[159,-100,-9],[161,-68,3],[164,-42,11],[166,-40,2],
+    [168,-38,-25],[171,-39,-50],[174,-38,-68],[177,-29,-103],[181,-25,-115],[186,-24,-118]];
+  function replayPointer(frame){
+    const i=stroke.findIndex(a=>a[0]>=frame);
+    if(i<0)return null;
+    const [t,x,y]=stroke[i], [t0,x0,y0]=stroke[i-1]||stroke[0];
+    const u=i?clamp((frame-t0)/(t-t0)):0;
+    return {x:view.cx+mix(x0,x,u)*view.size,y:view.cy+mix(y0,y,u)*view.size};
+  }
   let playback=null,range=1;
   const play=q('#play-motion');
   function stop(){
@@ -58,7 +72,7 @@
   function start(){
     if(paused)q('#pause').click();
     yaw=pitch=turn=tilt=0;tip=brush=drag=null;burstAt=-10;
-    playback=performance.now();play.textContent='Stop playback';
+    view.reset=true;playback=performance.now();play.textContent='Stop playback';
     p=goal=0;view.time=0;window.scrollTo({top:0,behavior:'instant'});sync();
   }
   play.onclick=()=>playback===null?start():stop();
@@ -176,13 +190,16 @@
       dirty=true;
     }
     if(dirty)layout();
-    const a=1-exp(-dt*17);
-    if(tip&&!paused&&playback===null){
-      if(!brush)brush={...tip,vx:0,vy:0};
-      const x=tip.x-brush.x,y=tip.y-brush.y;
-      brush.vx=mix(brush.vx,max(-1100,min(1100,x*13/view.size)),a);
-      brush.vy=mix(brush.vy,max(-1100,min(1100,y*13/view.size)),a);
-      brush.x+=x*a;brush.y+=y*a;
+    const a=1-exp(-dt*18);
+    const target=tip||(playback!==null?replayPointer(116+view.time*30):null);
+    if(target&&!paused){
+      if(!brush)brush={...target,idle:0};
+      brush.idle=target===brush.target?brush.idle+dt:0;
+      brush.target=target;
+      const x=target.x-brush.x,y=target.y-brush.y;
+      brush.fromX=brush.x;brush.fromY=brush.y;
+      const follow=1-exp(-dt*(30+min(52,Math.hypot(x,y)/view.size*.36)));
+      brush.x+=x*follow;brush.y+=y*follow;
     }else brush=null;
     const auto=paused?0:view.intensity;
     const free=(1-view.zoom);
@@ -190,9 +207,9 @@
     const age=view.time-burstAt;
     Object.assign(view,{dt,pointer:brush,motion:auto,
       burst:!paused&&age<.8?sin(age*PI/.8)*free:0,
-      yaw:free*(turn+auto*(.021*sin(view.time*2.4)+(brush?(brush.x/width-.5)*.25:0))),
-      pitch:free*(tilt+auto*(.012*cos(view.time*2.9)+(brush?(.5-brush.y/height)*.13:0)))});
-    render(view);
+      yaw:free*(turn+auto*.021*sin(view.time*2.4)),
+      pitch:free*(tilt+auto*.012*cos(view.time*2.9)),replaying:playback!==null&&!tip});
+    render(view);view.reset=false;
     if(!paused)raf=requestAnimationFrame(tick);
   }
   function sync(){
@@ -200,6 +217,7 @@
     if(raf)cancelAnimationFrame(raf);
     raf=0;
     if(paused){stop();p=goal;burstAt=-10}
+    if(paused||document.hidden||q('dialog[open]')){release();view.reset=true}
     dirty=true;last=0;
     if(!document.hidden&&!q('dialog[open]'))raf=requestAnimationFrame(tick);
   }
@@ -209,6 +227,7 @@
     if(!raf)sync();
   }
   function resize(){
+    brush=null;
     width=stage.clientWidth;height=stage.clientHeight;
     range=max(1,main.offsetHeight-height);
     mobile=width<=680&&height>width;
@@ -217,12 +236,16 @@
     scroll();p=goal;sync();
   }
   canvas.onpointermove=e=>{
+    if(!e.isPrimary)return;
     if(drag){
       yaw=max(-.64,min(.64,drag.yaw+(e.clientX-drag.x)*1.65/width));
       pitch=max(-.31,min(.31,drag.pitch+(drag.y-e.clientY)*.91/height));
       if(paused)sync();
     }
-    tip={x:e.clientX,y:e.clientY};
+    if(!tip||tip.x!==e.clientX||tip.y!==e.clientY){
+      if(!tip)brush=null;
+      tip={x:e.clientX,y:e.clientY};
+    }
   };
   canvas.onpointerdown=e=>{
     if(!e.isPrimary)return;
@@ -232,10 +255,10 @@
   };
   canvas.onpointerup=e=>{
     if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)burstAt=view.time;
-    if(e.pointerType!=='mouse')tip=null;
+    if(e.pointerType!=='mouse')tip=brush=null;
     drag=null;
   };
-  const release=()=>{tip=null;drag=null};
+  const release=()=>{tip=brush=drag=null};
   canvas.onpointercancel=canvas.onpointerleave=release;
   canvas.onlostpointercapture=()=>drag=null;
   addEventListener('blur',release);
