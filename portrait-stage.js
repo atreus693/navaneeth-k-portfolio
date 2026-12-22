@@ -28,6 +28,23 @@
     [7.70,.95],[7.77,.89],[7.87,.56],[7.97,.30],[8.07,.10],[8.13,0]];
   const zoomKeys=[[8.13,0],[8.21,.067],[8.30,.235],[8.37,.59],[8.42,.77],[8.5,.92],[8.61,1]];
   const panKeys=[[9.53,0],[9.65,.045],[9.73,.325],[9.8,.41],[9.88,.478],[9.93,.65],[10,.91],[10.10,.985],[10.19,1]];
+  // Monotone Hermite interpolation keeps camera speed continuous at the
+  // measured keyframes, without overshooting on reverse scroll.
+  function camera(keys,t){
+    const last=keys.length-1;
+    if(t<=keys[0][0])return keys[0][1];
+    if(t>=keys[last][0])return keys[last][1];
+    const slope=i=>(keys[i+1][1]-keys[i][1])/(keys[i+1][0]-keys[i][0]);
+    function tangent(i){
+      if(i===0||i===last)return 0;
+      const a=slope(i-1),b=slope(i);
+      return a*b>0?2*a*b/(a+b):0;
+    }
+    const i=keys.findIndex(key=>key[0]>=t)-1;
+    const span=keys[i+1][0]-keys[i][0],u=(t-keys[i][0])/span;
+    return mix(keys[i][1],keys[i+1][1],u*u*(3-2*u))
+      +span*u*(1-u)*((1-u)*tangent(i)-u*tangent(i+1));
+  }
   const enterAt=[6.57,6.63,6.68,6.565,6.63,6.96,6.78];
   const exitAt=[7.91,7.81,7.73,7.96,7.82,7.59,7.6];
   const vx=[-.39,-.36,-.27,.28,.36,.31,0],vy=[-.17,.01,.06,-.1,-.085,.14,.38];
@@ -85,11 +102,10 @@
     const t=paused?(p<.55?0:p<2.1?1.1:p<4.32?min(3.77,max(2.98,p)):max(5.03,p)):p;
     const seconds=sample(timeline,t);
     const introFade=1-ramp(seconds,6.05,6.39);
-    const inset=sample(pullKeys,seconds);
-    const pan=sample(panKeys,seconds);
-    const side=pan<.5?-1:1;
+    const inset=camera(pullKeys,seconds);
+    const pan=camera(panKeys,seconds);
     const dust=ramp(seconds,9.49,9.758)*(1-ramp(seconds,9.905,10.214));
-    const zoom=sample(zoomKeys,seconds);
+    const zoom=camera(zoomKeys,seconds);
     const bottom=height*inset*(mobile?.235:.218),margin=width*inset*(mobile?.105:.22);
     const boxH=height-2*bottom;
     frame.style.clipPath=inset?'inset('+bottom+'px '+margin+'px round '+width*.015*inset+'px)':'none';
@@ -120,23 +136,20 @@
     const hero=mobile?min(width/728,height/975):unit;
     const reduced=mobile?min(width/1320,height/1800):unit*.54;
     const base=mix(hero,reduced,inset);
-    const wide=height/1022;
-    const zoomUnit=min(width/1380,height/1022);
-    const arc=abs(2*pan-1);
-    const closeSize=mix(2.05*zoomUnit,2.76*wide,arc);
-    const size=mix(base,closeSize,zoom);
-    const offset=(pan*2-1)*(.07*width+356.1*wide);
-    const cx=width*.5+zoom*offset;
+    // Frame the head inside its own column, including on wide and short displays.
+    const closeSize=mobile?min(height/695,width/414):min(height/576,width/920);
+    const arc=(pan*2-1)**2;
+    const size=mix(base,closeSize*(.74+.26*arc),zoom);
+    const cx=width*(.5+zoom*(2*pan-1)*(mobile?.145:.247));
     const baseY=mobile?height*.443:height*.509;
     const projectY=mobile?height*.546:max(height*.52,height*.249+title.offsetHeight+reduced*240+9);
-    const cy=mix(mix(baseY,projectY,inset),height*(.12+.056*arc),zoom)+height*(.09*zoom*(1-zoom)*3);
-    const opacity=mobile?1-zoom*.80:1;
+    const cy=mix(mix(baseY,projectY,inset),height*(mobile?.355:.487),zoom);
+    const opacity=mobile?1-zoom*(.81-.57*dust):1;
     canvas.style.opacity=opacity;
     const fade=(1-zoom*.32)*(1-dust*.86)*opacity;
     halo.style.cssText='width:'+size*1370+'px;height:'+size*1230+'px;left:'+(cx-size*685)+'px;top:'+(cy-size*552)+'px;opacity:'+fade+';--near:'+zoom;
-    Object.assign(view,{width,height,cx,cy,scale,size,zoom,side,dust,paused,
-      travel:side<0?ramp(t,2.67,3.97):ramp(t,4.92,6.25),sweep:ramp(seconds,9.55,10.13),
-      parallax:side<0?58*(1-ramp(seconds,8.39,8.79)):52*(1-ramp(seconds,9.96,10.22)),
+    Object.assign(view,{width,height,cx,cy,scale,size,zoom,pan,dust,paused,
+      travel:ramp(t,2.67,3.97)*(1-pan)+ramp(t,4.92,6.25)*pan,sweep:ramp(seconds,9.55,10.13),
       settle:ramp(seconds,6.045,6.235),
       intensity:1-ramp(seconds,6.19,6.86),inset});
     dirty=false;
