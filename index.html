@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Navaneeth K. — Cybersecurity Analyst</title>
 <meta name="description" content="Explore Navaneeth K.’s cybersecurity projects, detection labs, and experience.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#cad3d5">
 <link rel="icon" href="./assets/grid.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./stage.css">
 <link rel="stylesheet" href="./interactive.css"><script src="./interactive.js" defer></script>
-<script defer src="./assets/scan.js?v=orbit3"></script>
-<script defer src="./particles.js?v=orbit3"></script>
-<script defer src="./stage.js"></script>
-<script defer src="./portrait-stage.js?v=orbit3"></script>
-</head>
-<body class="portfolio">
+<link rel="stylesheet" href="./watch.css">
+<script>if(location.hash==='#play-motion')location.replace('./particles.html#play-motion')</script>
+<script defer src="./assets/three.min.js"></script>
+<script defer src="./watch-model.js"></script>
+<script defer src="./watch.js"></script>
+</head><body class="field">
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
   <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 8 6q1 .7 2 0l8-6"/></symbol>
   <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
@@ -40,51 +40,58 @@
 <symbol id="send" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
 <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M6 11v1a6 6 0 0 0 12 0v-1M12 18v3M9 21h6"/></symbol>
 </svg>
-<header class="dock">
-<button id="open-menu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><img src="./assets/grid.svg" alt=""></button>
-<time id="clock"></time>
-<span class="live">Open to work</span>
-<nav><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#about">About</a></nav><div class="nav-ctas"><a href="./Navaneeth-K-Resume.pdf" download>Résumé</a><button data-dialog="contact">Get in touch</button></div>
-<div id="menu" hidden><a href="#home">Home</a><button id="play-motion">Play recorded motion</button><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#about">About</a><a href="./Navaneeth-K-Resume.pdf" download>Résumé</a><button data-dialog="contact">Get in touch</button><a href="./classic.html">Classic portfolio</a><a href="./kin/index.html">Kin replica</a><button id="pause">Pause animation</button></div>
+<div class="world" aria-hidden="true"><canvas id="render"></canvas><canvas id="storm"></canvas></div>
+<header class="topline">
+  <a class="sig" href="#home" aria-label="Navaneeth K. Home"><svg viewBox="0 0 56 30"><path d="M2 27V4l22 22V4m7 0v22m22-22L33 15l20 11"/></svg></a>
+  <nav class="frost" aria-label="Portfolio">
+    <a href="#work">Projects</a><a href="#experience">Experience</a><a href="#about">About</a>
+  </nav>
+  <button class="frost touch" data-dialog="contact">Get in touch <span>↗</span></button>
 </header>
-<main id="home">
-<div class="stage">
-<div id="back"></div>
-<div id="frame">
-<h1 aria-label="HELLO I'M NAVANEETH"></h1>
-<div class="frame-title"><span class="badge">Selected work</span><h2>Security projects,<br><span>from alerts to evidence.</span></h2></div>
-<div class="halo"></div><canvas id="cloud" tabindex="0" role="img" aria-label="Interactive particle figure. Move your pointer or drag to shape the particles."></canvas>
-<div id="intro"><div class="meta"><span class="badge">Cybersecurity Analyst</span>Kurnool, India</div><p>I build security tools.<br>I investigate threats.<br><span>I write detection rules.</span></p></div>
-</div>
-<section class="workspace" aria-label="Projects" inert>
-<button class="float tile item0 glass" data-dialog="sentinel"><img src="./assets/soc-overview.png" alt=""><span>SentinelAI<small>SIEM</small></span></button><button class="float tile item1 glass" data-dialog="windows"><img src="./assets/logons.svg" alt=""><span>SOC Lab<small>Wazuh</small></span></button>
-<button class="float adder glass" data-action="profile">GitHub <svg aria-hidden="true"><use href="#plus"/></svg></button>
-<div class="float ribbon glass"><button data-dialog="sentinel">SentinelAI</button><button data-dialog="windows">SOC Lab</button><button data-dialog="inference">ML detection</button></div>
-<button class="float miniChart glass" data-dialog="windows"><span>Failed logins<b>4 in 15s</b></span><div class="bars3 " aria-hidden="true"><i style="--v:20%;--n:0" title="20"></i><i style="--v:40%;--n:1" title="40"></i><i style="--v:60%;--n:2" title="60"></i><i style="--v:80%;--n:3" title="80"></i><i style="--v:100%;--n:4" title="100"></i></div><div class="ticks3"><span>09:14:00</span><span>09:14:23</span></div></button>
-<button class="float notice glass" data-dialog="contact"><i>✓</i>Open to analyst roles.</button>
-<form class="float composer glass" id="ask">
-<input id="query" maxlength="220" autocomplete="off" placeholder="Ask Navaneeth anything…" aria-label="Ask Navaneeth">
-<div class="composeTools"><button data-dialog="contact">+</button><button data-dialog="windows">Lab</button><a href="./Navaneeth-K-Resume.pdf" download>Résumé</a><span></span><button data-dialog="skills">Tools</button><button type="submit" aria-label="Submit"><svg aria-hidden="true"><use href="#send"/></svg></button></div>
-</form>
+<main>
+<section id="home" aria-label="Introduction">
+  <div class="role">CYBER<br>SECURITY<br>ANALYST</div>
+  <h1 aria-label="Navaneeth K."><svg viewBox="0 0 952 83" aria-hidden="true">
+    <path d="M3 79V4L90 79V4 M107 79L155 4L203 79 M124 55H186 M207 4L253 79L299 4 M303 79L350 4L397 79 M319 55H381 M416 79V4L502 79V4 M606 4H529V79H606 M529 40H595 M708 4H632V79H708 M632 40H699 M725 4H824 M774 4V79 M847 4V79M847 41H946M946 4V79"/>
+  </svg></h1>
+  <div class="intro-note"><span class="status"></span>Available for work<br><span id="location">Kurnool, India</span></div>
+  <a href="#work" class="explore">Explore work <span>↓</span></a>
 </section>
-<section class="story memory" inert aria-label="Experience">
-<div class="meta"><span class="badge">Background</span>Experience</div>
-<h2>I started with machine learning.<br><span>Now I investigate security alerts.</span></h2><p>At SkillFied Mentor, I reviewed logs, investigated phishing emails and helped identify vulnerabilities as a Cyber Security Intern.</p>
-<div class="pills"><button data-dialog="education">Education</button><button data-dialog="credentials">Credentials</button><button data-dialog="skills">Tools</button></div>
-<article class="stat"><div class="panel-title">Failed sign-ins<span class="chip">Wazuh</span></div><div class="bars3 " aria-hidden="true"><i style="--v:25%;--n:0" title="25"></i><i style="--v:50%;--n:1" title="50"></i><i style="--v:75%;--n:2" title="75"></i><i style="--v:100%;--n:3" title="100"></i><i style="--v:100%;--n:4" title="100"></i></div><div class="ticks3"><span>0s</span><span>5s</span><span>10s</span><span>15s</span><span>23s</span></div><small id="metric">Windows SOC Lab · simulated incident</small></article>
-<article class="stat"><div class="panel-title">B.Tech in Computer Science<span class="chip">2022 – 2026</span></div><p>G. Pulla Reddy Engineering College<br>Artificial intelligence and machine learning</p><div class="pills"><button data-dialog="credentials">View credentials</button><a href="./Navaneeth-K-Resume.pdf" download>Résumé</a></div></article>
-</section>
-<section class="story agents" inert aria-label="About">
-<div class="meta"><span class="badge">Kurnool, India</span>About</div>
-<h2>I’m Navaneeth K.<br><span>Cybersecurity analyst.</span></h2><p>I use Python, Wazuh and Wireshark to investigate suspicious activity in Windows logs and network traffic. I’m looking for a Tier 1 SOC or cybersecurity analyst role.</p>
-<div class="pills"><button data-dialog="contact">Email me</button><a href="https://github.com/atreus693">GitHub</a><a href="https://www.linkedin.com/in/navaneeth693/">LinkedIn</a></div>
-<article class="stat"><div class="panel-title">ML intrusion detection<span class="chip">Python</span></div><div class="bars3 thin" aria-hidden="true"><i style="--v:12%;--n:0" title="12"></i><i style="--v:23%;--n:1" title="23"></i><i style="--v:46%;--n:2" title="46"></i><i style="--v:18%;--n:3" title="18"></i><i style="--v:82%;--n:4" title="82"></i><i style="--v:56%;--n:5" title="56"></i><i style="--v:74%;--n:6" title="74"></i><i style="--v:41%;--n:7" title="41"></i><i style="--v:33%;--n:8" title="33"></i><i style="--v:94%;--n:9" title="94"></i><i style="--v:65%;--n:10" title="65"></i><i style="--v:51%;--n:11" title="51"></i><i style="--v:27%;--n:12" title="27"></i><i style="--v:37%;--n:13" title="37"></i><i style="--v:71%;--n:14" title="71"></i><i style="--v:9%;--n:15" title="9"></i><i style="--v:87%;--n:16" title="87"></i><i style="--v:48%;--n:17" title="48"></i><i style="--v:28%;--n:18" title="28"></i><i style="--v:77%;--n:19" title="77"></i></div><div class="ticks3"><span>Flow 1</span><span>Simulated scores</span><span>Flow 20</span></div><small>Select a threshold to explore false alerts.</small><div class="pills"><button data-dialog="inference">Try the simulator</button></div></article>
-<article class="stat"><div class="panel-title">Get in touch<button class="chip" data-dialog="contact">Contact</button></div><a class="direct" href="mailto:contact.navaneeth00@gmail.com">contact.navaneeth00@gmail.com</a><div class="pills"><a href="https://www.linkedin.com/in/navaneeth693/">LinkedIn</a><a href="https://github.com/atreus693">GitHub</a><a href="./Navaneeth-K-Resume.pdf" download>Résumé</a></div></article>
-</section>
-</div>
+<section id="work" class="chapter"><div class="sheet">
+  <div class="kicker">01 / Projects</div><h2>Security labs</h2>
+  <p>Try a security analyst’s workflow with sample alerts, sign-in logs, and network traffic.</p>
+  <div class="entries">
+    <button data-dialog="sentinel">SentinelAI<small>Review alerts</small><span>↗</span></button>
+    <button data-dialog="windows">Windows SOC lab<small>Replay a sign-in</small><span>↗</span></button>
+    <button data-dialog="inference">ML intrusion detection<small>Test a threshold</small><span>↗</span></button>
+  </div>
+  <a href="https://github.com/atreus693" class="line-link">View GitHub ↗</a>
+</div></section>
+<section id="experience" class="chapter"><div class="sheet">
+  <div class="kicker">02 / Experience</div><h2>From ML to<br>security</h2>
+  <p>As a Cyber Security Intern at SkillFied Mentor, I reviewed logs, investigated phishing emails, and helped identify vulnerabilities.</p>
+  <p>I studied computer science at G. Pulla Reddy Engineering College, specializing in artificial intelligence and machine learning.</p>
+  <div class="actions"><button data-dialog="education">Education</button><button data-dialog="credentials">Credentials</button><button data-dialog="skills">Tools</button></div>
+</div></section>
+<section id="about" class="chapter"><div class="sheet">
+  <div class="kicker">03 / About</div><h2>Navaneeth K.</h2>
+  <p>I’m a cybersecurity analyst in Kurnool, India. I use Python, Wazuh, and Wireshark to trace suspicious activity across Windows logs and network traffic.</p>
+  <p>I’m looking for a Tier 1 SOC or cybersecurity analyst role.</p>
+  <a class="line-link address" href="mailto:contact.navaneeth00@gmail.com">contact.navaneeth00@gmail.com ↗</a>
+  <div class="actions"><a href="https://www.linkedin.com/in/navaneeth693/">LinkedIn ↗</a><a href="https://github.com/atreus693">GitHub ↗</a><a href="./Navaneeth-K-Resume.pdf" download>Résumé ↓</a></div>
+  <a class="alternate" href="./particles.html">Particle portfolio ↗</a>
+</div></section>
 </main>
-<input id="file" type="file" accept="image/*,.txt,.pdf" hidden>
-<dialog class="popup" id="reply" aria-labelledby="title-reply"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-reply">Navaneeth K.</h2><p id="answer"></p><div class="pills" id="answers"></div></dialog>
+<div class="hud">
+  <a class="frost resume" href="./Navaneeth-K-Resume.pdf" download>Résumé <svg><use href="#download"/></svg></a>
+  <div class="frost instruments" role="group" aria-label="Scene controls">
+    <button id="day" aria-label="Night lighting" aria-pressed="false" title="Night lighting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+    <button id="rain" aria-label="Rain" title="Rain" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M6 15a4.5 4.5 0 0 1 0-9 6 6 0 0 1 11 1 4 4 0 0 1 1 8M9 13l-2 5m6-5-3 8m7-8-2 5"/></svg></button>
+    <button id="optic" aria-label="Optical scan" title="Optical scan" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M2 12h20"/></svg></button>
+    <button id="motion" aria-label="Pause motion" title="Pause motion" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></svg></button>
+  </div>
+</div>
+<a class="toTop" href="#home" aria-label="Back to top">↑</a>
 <dialog class="popup" id="contact" aria-labelledby="title-contact"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-contact">Get in touch</h2><p>Hiring for a security team or curious about one of my labs? Send me an email.</p><div class="email-line"><a id="email" href="mailto:contact.navaneeth00@gmail.com">contact.navaneeth00@gmail.com</a><button class="round" id="copy-email" aria-label="Copy email address"><svg aria-hidden="true"><use href="#copy"/></svg></button><span role="status" id="copy-status"></span></div><div class="pills"><a href="https://www.linkedin.com/in/navaneeth693/">LinkedIn</a><a href="https://github.com/atreus693">GitHub</a><a href="./Navaneeth-K-Resume.pdf" download>Résumé</a></div></dialog><dialog class="popup" id="education" aria-labelledby="title-education"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-education">Education</h2><p>B.Tech in Computer Science with a focus on artificial intelligence and machine learning.</p><p>G. Pulla Reddy Engineering College · 2022 – 2026</p></dialog><dialog class="popup" id="credentials" aria-labelledby="title-credentials"><button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button><h2 id="title-credentials">Credentials</h2><ul class="certs">
         <li><svg><use href="#badge"/></svg><div>Pre Security Certificate<small>TryHackMe</small></div><time datetime="2026-01">Jan 2026</time></li>
         <li><svg><use href="#badge"/></svg><div>Advent of Cyber 2025<small>TryHackMe</small></div><time datetime="2025-12">Dec 2025</time></li>
