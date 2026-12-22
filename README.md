@@ -2,19 +2,13 @@
 
 Clone this repository and open `index.html` in a browser. The website works locally and has no build step. For static hosting, upload the folder contents with `index.html` at the root.
 
-## Three-dimensional portfolio
+## Portfolio and Kin replica
 
-The home page features an original rain-soaked sentry inspired by [ThreeUI’s Exuvia](https://threeui.com/exuvia). Move your pointer to guide the helmet or drag the figure to turn it. After about four seconds on the cover, two beams reveal a second helmet. Drag the scan panel to rotate it, or focus the helmet and use the arrow keys. Home resets the viewing angle. Open the weather menu at the bottom left to switch lighting, toggle rain, replay the optical scan or pause motion. Scroll or use the navigation to see projects, experience and contact information. Each security lab uses simulated data.
-
-The geometry and materials are in `watch-model.js`. The controls, rain and scroll animation are in `watch.js`, with styling in `watch.css`. Three.js is included locally under its MIT license in `assets/Three-LICENSE.txt`. Without WebGL, the cover uses a still render of the model and the scan rotates through 36 pre-rendered views. Devices with reduced motion start paused.
-
-## Particle portfolio and Kin replica
-
-Open `particles.html` for the particle portfolio, `kin/index.html` for the separate Kin replica or `classic.html` for the earlier globe layout. The grid menu links to the other versions. Keep the subfolders intact when deploying.
+Open `index.html` for Navaneeth’s portfolio, `kin/index.html` for the separate Kin replica or `classic.html` for the earlier globe layout. The grid menu links to the other versions. Keep the subfolders intact when deploying.
 
 Sweep the pointer over the figure or either close-up to curl particles around it. Faster strokes carry the particles farther. Stop or leave the figure and the particles settle back onto the surface. Drag the opening portrait to turn it or click it to send a pulse. With keyboard focus on the figure, use the left and right arrows to turn it, Enter to pulse and Home to recenter. Scroll in either direction or jump via the menu. The menu includes a pause option. Reduced motion starts paused.
 
-Choose **Play recorded motion** in the portfolio grid menu to preview a single complete pass from the supplied recording. The same sequence is available at `particles.html#play-motion` when reduced motion is off. Wheel, touch, click or keyboard input returns control to you. Playback uses the live portrait, project cards and camera. The opening follows cursor samples measured from the recording, with interpolation through motion blur. Moving your pointer onto the figure takes over the brush. The site contains no copy of the original video.
+Choose **Play recorded motion** in the portfolio grid menu to preview a single complete pass from the supplied recording. The same sequence is available at `index.html#play-motion` when reduced motion is off. Wheel, touch, click or keyboard input returns control to you. Playback uses the live portrait, project cards and camera. The opening follows cursor samples measured from the recording, with interpolation through motion blur. Moving your pointer onto the figure takes over the brush. The site contains no copy of the original video.
 
 The camera timeline maps scroll distance to seconds 6.04–10.77 in the capture. The portrait uses 30 Hz contour, light and optical flow samples from the opening. Both close-ups use the same 28,982 surface samples. The camera turns the head as it moves across the page. Curved rows of round particles follow the brow, cheeks, mouth and jaw.
 
